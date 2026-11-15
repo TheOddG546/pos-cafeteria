@@ -1,0 +1,113 @@
+/* REGLA NUCLEAR: Destruye cualquier animación residual en el sistema */
+*, *::before, *::after { 
+    transition: none !important; 
+    animation: none !important; 
+    scroll-behavior: auto !important; 
+}
+
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+
+body { background: linear-gradient(135deg, #e6dace 0%, #bcaaa4 100%); height: 100vh; overflow: hidden; color: #3e2723; }
+
+.efecto-cristal { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(93, 64, 55, 0.15); border-radius: 12px; }
+
+/* ======== PANTALLA DE LOGIN ======== */
+.login-wrapper { display: flex; justify-content: center; align-items: center; height: 100vh; background: radial-gradient(circle, #d7ccc8 0%, #795548 100%); }
+.login-box { background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 15px 35px rgba(62, 39, 35, 0.2); padding: 40px; border-radius: 20px; width: 350px; text-align: center; }
+.login-box h2 { color: #3e2723; margin-bottom: 25px; text-shadow: 0 2px 4px rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; gap: 8px;}
+.login-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.5); border-radius: 8px; font-size: 16px; color: #3e2723; outline: none; }
+.login-input:focus { background: rgba(255, 255, 255, 0.8); border-color: #5d4037; box-shadow: 0 0 10px rgba(93, 64, 55, 0.2); }
+
+/* ======== DASHBOARD ======== */
+.dashboard-container { display: flex; height: 100vh; width: 100%; }
+
+.sidebar { width: 250px; background: rgba(62, 39, 35, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-right: 1px solid rgba(255, 255, 255, 0.1); color: white; padding: 20px 0; display: flex; flex-direction: column; box-shadow: 4px 0 15px rgba(0,0,0,0.2); z-index: 10; }
+.sidebar .logo { text-align: center; margin-bottom: 10px; font-size: 22px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 8px;}
+.nav-btn { display: flex; align-items: center; gap: 10px; background: none; color: rgba(255,255,255,0.8); border: none; padding: 15px 20px; text-align: left; width: 100%; font-size: 16px; cursor: pointer; border-left: 4px solid transparent; }
+.nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: white; padding-left: 25px;}
+.nav-btn.active { background: rgba(141, 110, 99, 0.4); border-left: 4px solid #d7ccc8; color: white; font-weight: bold;}
+
+.main-content { flex-grow: 1; padding: 25px; overflow-y: auto; }
+.seccion-app { display: none; height: 100%; }
+.seccion-app.activa { display: block; }
+
+h2 { color: #4e342e; margin-bottom: 20px; font-weight: 600;}
+h3 { color: #5d4037; }
+
+/* ======== FORMULARIOS Y TABLAS ======== */
+.inventario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;}
+.inv-columna { background: transparent; }
+.form-container { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(93, 64, 55, 0.15); padding: 25px; border-radius: 12px; margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.form-grid input, .form-grid select { padding: 12px; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 8px; width: 100%; background: rgba(255, 255, 255, 0.5); outline: none; color: #3e2723; }
+.form-grid input:focus, .form-grid select:focus { background: rgba(255,255,255,0.9); border-color: #8d6e63; box-shadow: 0 0 8px rgba(141, 110, 99, 0.3);}
+.form-grid button { grid-column: span 2; }
+
+/* ======== BOTONES ANIMADOS ======== */
+.btn-accion, .btn-eliminar, .btn-cobrar, .btn-categoria { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+.btn-accion { padding: 12px; background: #6d4c41; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(109, 76, 65, 0.3); }
+.btn-accion:hover { background: #5d4037; box-shadow: 0 6px 12px rgba(109, 76, 65, 0.4); }
+.btn-accion:active { box-shadow: 0 2px 4px rgba(109, 76, 65, 0.3); }
+.btn-azul { background: #8d6e63; box-shadow: 0 4px 6px rgba(141, 110, 99, 0.3); } 
+.btn-azul:hover { background: #795548; box-shadow: 0 6px 12px rgba(141, 110, 99, 0.4); }
+.btn-rojo { background: #d84315; box-shadow: 0 4px 6px rgba(216, 67, 21, 0.3); font-size: 16px; padding: 15px;} 
+.btn-rojo:hover { background: #bf360c; }
+.btn-eliminar { background: rgba(216, 67, 21, 0.8); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.btn-eliminar:hover { background: rgba(191, 54, 12, 1); }
+
+/* Tablas con Cristal */
+.data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(93, 64, 55, 0.15); border-radius: 12px; overflow: hidden; }
+.data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.5); }
+.data-table th { background: rgba(93, 64, 55, 0.8); color: white; font-weight: 500;}
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.3); }
+.data-table tr:last-child td { border-bottom: none; }
+
+.corte-card { background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 40px rgba(93, 64, 55, 0.15); padding: 40px; text-align: center; border-radius: 15px; max-width: 450px; margin: 0 auto; margin-top: 40px; }
+.corte-card h1 { font-size: 55px; color: #4e342e; margin: 20px 0; text-shadow: 0 2px 5px rgba(255,255,255,0.8);}
+
+/* ======== ESTILOS DEL PUNTO DE VENTA (POS) ======== */
+.pos-container { display: flex; height: 100%; gap: 20px;}
+.menu-section { width: 65%; padding-right: 15px; overflow-y: auto; }
+.cart-section { width: 35%; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px; padding: 20px; box-shadow: 0 8px 32px rgba(93, 64, 55, 0.15); }
+.search-input { width: 100%; padding: 15px; font-size: 16px; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 10px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.6); color: #3e2723; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+.search-input:focus { background: rgba(255, 255, 255, 0.9); border-color: #8d6e63; }
+.category-filters { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px; }
+.btn-categoria { padding: 8px 18px; border: 1px solid #8d6e63; background: rgba(255,255,255,0.5); color: #5d4037; border-radius: 25px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+.btn-categoria:hover { background: rgba(141, 110, 99, 0.2); }
+.btn-categoria.active { background: #5d4037; color: white; border-color: #5d4037; box-shadow: 0 4px 10px rgba(93, 64, 55, 0.3);}
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; padding-bottom: 20px;}
+.product-card { background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(5px); padding: 20px 15px; border-radius: 12px; box-shadow: 0 4px 15px rgba(93, 64, 55, 0.1); cursor: pointer; text-align: center; border: 1px solid rgba(255, 255, 255, 0.8); }
+.product-card:hover { background: rgba(255, 255, 255, 0.8); box-shadow: 0 12px 25px rgba(93, 64, 55, 0.2); border-color: #d7ccc8; }
+.product-card h4 { color: #4e342e; margin-bottom: 8px; font-size: 15px;}
+.product-card p { color: #d84315; font-weight: bold; font-size: 16px;} 
+
+.cart-items { flex-grow: 1; overflow-y: auto; list-style: none; margin-bottom: 20px; padding-right: 5px;}
+.cart-items::-webkit-scrollbar { width: 6px; }
+.cart-items::-webkit-scrollbar-thumb { background: rgba(141, 110, 99, 0.5); border-radius: 10px; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed rgba(141, 110, 99, 0.4); font-weight: 500;}
+.cart-item button { background: rgba(216, 67, 21, 0.8); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-weight: bold;}
+.cart-item button:hover { background: rgba(191, 54, 12, 1); }
+.cart-summary { text-align: right; border-top: 2px dashed #8d6e63; padding-top: 20px; }
+.cart-summary h3 { font-size: 24px; color: #3e2723; margin-bottom: 15px;}
+.btn-cobrar { width: 100%; padding: 18px; background: linear-gradient(135deg, #5d4037 0%, #3e2723 100%); color: white; font-size: 18px; border: none; cursor: pointer; border-radius: 10px; font-weight: bold; box-shadow: 0 6px 15px rgba(62, 39, 35, 0.4); }
+.btn-cobrar:hover { box-shadow: 0 8px 20px rgba(62, 39, 35, 0.5); }
+
+/* ======== VENTANAS EMERGENTES (MODALES) ======== */
+.modal-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(62, 39, 35, 0.6); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+.modal-box { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); border: 1px solid white; padding: 30px; border-radius: 12px; width: 360px; position: relative; box-shadow: 0 15px 50px rgba(0,0,0,0.3); font-family: 'Courier New', Courier, monospace; font-size: 14px; color: black; max-height: 85vh; overflow-y: auto; }
+.btn-cerrar-modal { position: absolute; top: 12px; right: 12px; background: #d84315; color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.btn-cerrar-modal:hover { background: #bf360c; }
+
+/* ======== TICKET IMPRESIÓN ======== */
+.ticket-impresion { display: none; }
+@media print {
+    .login-wrapper, .dashboard-container, .modal-wrapper { display: none !important; }
+    body { background: white; }
+    .ticket-impresion { display: block !important; width: 300px; margin: 0 auto; font-family: monospace; font-size: 12px; color: black; }
+    .ticket-header { text-align: center; border-bottom: 1px dashed black; padding-bottom: 10px; margin-bottom: 10px; }
+    .ticket-table { width: 100%; text-align: left; font-size: 11px; }
+    .ticket-total { text-align: right; font-weight: bold; border-top: 1px dashed black; padding-top: 10px; margin-top: 10px; }
+    .ticket-impresion p { margin: 3px 0; }
+}

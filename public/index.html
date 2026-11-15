@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema POS y Administración</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* ESTILOS DE EXTRAS */
+        .tabs-extras { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 15px; padding-bottom: 5px; }
+        .tabs-extras::-webkit-scrollbar { height: 6px; }
+        .tabs-extras::-webkit-scrollbar-thumb { background-color: #d7ccc8; border-radius: 10px; }
+        
+        .tab-btn { padding: 10px 18px; border-radius: 20px; background: rgba(255,255,255,0.6); border: 1px solid #d7ccc8; color: #5d4037; cursor: pointer; white-space: nowrap; font-weight: bold; }
+        .tab-btn:hover { background: #f5f5f5; }
+        .tab-btn.active { background: #8d6e63; color: white; border-color: #8d6e63; }
+        
+        .tab-content { display: none; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+        .tab-content.active { display: grid; }
+        
+        .extra-tile { background: rgba(255,255,255,0.8); border: 2px solid #e0e0e0; border-radius: 12px; padding: 15px 10px; text-align: center; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 85px; }
+        .extra-tile.active { border-color: #27ae60; background: rgba(39, 174, 96, 0.1); }
+        
+        .extra-tile .tile-check { display: none; position: absolute; top: -8px; right: -8px; background: #27ae60; color: white; border-radius: 50%; width: 24px; height: 24px; font-size: 16px; align-items: center; justify-content: center; }
+        .extra-tile.active .tile-check { display: flex; }
+        
+        .tile-name { font-size: 14px; font-weight: 600; color: #4e342e; margin-bottom: 5px; line-height: 1.2; }
+        .tile-price { font-size: 13px; font-weight: bold; }
+        .tile-price.gratis { color: #95a5a6; }
+        .tile-price.costo { color: #27ae60; }
+        
+        .tile-qty-control { display: none; align-items: center; justify-content: space-between; margin-top: 10px; background: white; border-radius: 20px; border: 1px solid #27ae60; overflow: hidden; }
+        .extra-tile.active .tile-qty-control { display: flex; }
+        
+        .tile-qty-btn { width: 35px; height: 30px; border: none; background: #f1f2f6; cursor: pointer; font-weight: bold; color: #2c3e50; font-size: 16px; }
+        .tile-qty-val { font-size: 14px; font-weight: bold; width: 20px; text-align: center; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+    <div id="alertas-stock-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;"></div>
+
+    <div id="pantalla-login" class="login-wrapper">
+        <div class="login-box">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;"><i class='bx bxs-user-circle'></i> Iniciar Sesión</h2>
+            <input type="text" id="login-nombre" class="login-input" placeholder="Usuario">
+            <input type="password" id="login-password" class="login-input" placeholder="Contraseña">
+            <button class="btn-accion btn-azul" style="width: 100%; padding: 15px; font-size: 16px;" onclick="iniciarSesion()">
+                <i class='bx bx-log-in-circle'></i> Ingresar al Sistema
+            </button>
+        </div>
+    </div>
+
+    <div id="dashboard-container" class="dashboard-container" style="display: none;">
+        <aside class="sidebar">
+            <h2 class="logo"><i class='bx bxs-coffee-bean'></i> Mi Cafetería</h2>
+            <div style="text-align: center; font-size: 12px; margin-bottom: 20px; padding: 0 10px; color: #bdc3c7;">
+                Usuario actual:<br><strong id="ui-nombre-usuario" style="color: white;">---</strong>
+            </div>
+            <nav style="display: flex; flex-direction: column; height: 100%; overflow-y:auto;">
+                <button id="btn-nav-pos" class="nav-btn active" onclick="cambiarSeccion('sec-pos', this)"><i class='bx bx-cart-alt' style="font-size: 22px;"></i> Punto de Venta</button>
+                <button class="nav-btn" id="btn-nav-extras" onclick="cambiarSeccion('sec-extras', this)"><i class='bx bx-list-plus' style="font-size: 22px;"></i> Extras Normales</button>
+                <button class="nav-btn" id="btn-nav-inv" onclick="cambiarSeccion('sec-inventario', this)"><i class='bx bx-package' style="font-size: 22px;"></i> Inventario / Menú</button>
+                <button class="nav-btn" id="btn-nav-rec" onclick="cambiarSeccion('sec-recetas', this)"><i class='bx bx-receipt' style="font-size: 22px;"></i> Recetas (Fichas)</button>
+                <button class="nav-btn" id="btn-nav-usu" onclick="cambiarSeccion('sec-usuarios', this)"><i class='bx bxs-group' style="font-size: 22px;"></i> Usuarios</button>
+                <button class="nav-btn" id="btn-nav-ven" onclick="cambiarSeccion('sec-ventas', this)"><i class='bx bx-history' style="font-size: 22px;"></i> Historial Ventas</button>
+                <button class="nav-btn" id="btn-nav-cor" onclick="cambiarSeccion('sec-corte', this)"><i class='bx bx-dollar-circle' style="font-size: 22px;"></i> Corte y Turno</button>
+                <div style="margin-top: auto;"><button class="nav-btn" style="background: #c0392b; border-left: none; justify-content: center;" onclick="cerrarSesion()"><i class='bx bx-log-out' style="font-size: 22px;"></i> Cerrar Sesión</button></div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- SECCIÓN: PUNTO DE VENTA -->
+            <section id="sec-pos" class="seccion-app activa">
+                <div class="pos-container">
+                    <div class="menu-section">
+                        <h2><i class='bx bx-store-alt'></i> Menú de Productos</h2>
+                        <div style="position: relative;">
+                            <i class='bx bx-search' style="position: absolute; left: 15px; top: 15px; font-size: 20px; color: #8d6e63;"></i>
+                            <input type="text" id="search-input" class="search-input" style="padding-left: 45px;" placeholder="Buscar producto...">
+                        </div>
+                        <div id="category-filters" class="category-filters"></div>
+                        <div id="product-grid" class="product-grid"></div>
+                    </div>
+                    <div class="cart-section">
+                        <h2><i class='bx bx-receipt'></i> Ticket de Venta</h2>
+                        <ul id="cart-items" class="cart-items"></ul>
+                        <div class="cart-summary">
+                            <h3>Total: $<span id="total-price">0.00</span></h3>
+                            <button class="btn-cobrar" onclick="abrirModalCobro()"><i class='bx bx-printer'></i> Cobrar e Imprimir</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: EXTRAS NORMALES -->
+            <section id="sec-extras" class="seccion-app">
+                <h2><i class='bx bx-list-plus'></i> Creador de Extras y Modificadores</h2>
+                <div class="inventario-grid">
+                    <div class="inv-columna">
+                        <div class="form-container">
+                            <h3>1. Nueva División (Ej: Jarabes)</h3>
+                            <div class="form-grid" style="grid-template-columns: 1fr;">
+                                <input type="text" id="ext-cat-nombre" class="search-input" placeholder="Nombre de la División" style="margin-bottom: 0;">
+                                <button onclick="guardarCategoriaExtra()" class="btn-accion btn-azul"><i class='bx bx-folder-plus'></i> Crear División</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inv-columna">
+                        <div class="form-container">
+                            <h3>2. Nuevo Extra / Topping</h3>
+                            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                <select id="ext-categoria" class="search-input" style="margin-bottom: 0;"><option value="">Selecciona División...</option></select>
+                                <input type="text" id="ext-nombre" class="search-input" placeholder="Nombre" style="margin-bottom: 0;">
+                                <input type="number" id="ext-precio" class="search-input" min="0" placeholder="Precio Extra (0 si gratis)" style="margin-bottom: 0;">
+                                <select id="ext-ingrediente" class="search-input" style="margin-bottom: 0;"><option value="">Insumo a restar (Opcional)</option></select>
+                                <input type="number" id="ext-cantidad" class="search-input" min="0" placeholder="Cantidad a restar" style="margin-bottom: 0;">
+                                <button onclick="guardarExtra()" class="btn-accion btn-azul" style="grid-column: span 2;"><i class='bx bx-plus-circle'></i> Agregar Opción</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-container" style="margin-top: 20px;">
+                    <table class="data-table"><thead><tr><th>División</th><th>Extra / Topping</th><th>Precio Extra</th><th>Insumo Ligado (Stock)</th><th>Acción</th></tr></thead><tbody id="tabla-extras"></tbody></table>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: INVENTARIO -->
+            <section id="sec-inventario" class="seccion-app">
+                <h2><i class='bx bx-package'></i> Gestión de Catálogos</h2>
+                <div class="inventario-grid">
+                    <div class="inv-columna">
+                        <div class="form-container" id="form-add-prod">
+                            <h3>Agregar Nuevo Producto (Venta)</h3>
+                            <div class="form-grid">
+                                <input type="text" id="prod-nombre" placeholder="Nombre (Ej. Capuchino)">
+                                <input type="text" id="prod-categoria" placeholder="Categoría (Ej. Bebidas)">
+                                <input type="text" id="prod-tamano" placeholder="Tamaño (Ej. Mediano)">
+                                <input type="number" id="prod-precio" min="0" placeholder="Precio ($)">
+                                <button onclick="guardarProducto()" class="btn-accion btn-azul"><i class='bx bx-save'></i> Guardar Producto</button>
+                            </div>
+                        </div>
+                        <table class="data-table"><thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Tamaño</th><th>Precio</th><th>Acción</th></tr></thead><tbody id="tabla-productos"></tbody></table>
+                    </div>
+                    <div class="inv-columna">
+                        <div class="form-container" id="form-add-ing">
+                            <h3>Agregar Nuevo Ingrediente (Insumo)</h3>
+                            <div class="form-grid">
+                                <input type="text" id="ing-nombre" placeholder="Nombre (Ej. Leche)">
+                                <input type="text" id="ing-unidad" placeholder="Unidad (Ej. Litros)">
+                                <input type="number" id="ing-existencia" min="0" placeholder="Existencia actual">
+                                <input type="number" id="ing-minimo" min="0" placeholder="Stock Mínimo">
+                                <input type="number" id="ing-costo" min="0" placeholder="Costo Unitario ($)">
+                                <button onclick="guardarIngrediente()" class="btn-accion"><i class='bx bx-save'></i> Guardar Insumo</button>
+                            </div>
+                        </div>
+                        <table class="data-table"><thead><tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Exist.</th><th>Mínimo</th><th>Acción</th></tr></thead><tbody id="tabla-ingredientes"></tbody></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: RECETAS -->
+            <section id="sec-recetas" class="seccion-app">
+                <h2><i class='bx bx-list-ol'></i> Diseño de Recetas y Fichas Técnicas</h2>
+                <div class="form-container" id="form-add-receta" style="max-width: 900px; min-height: 250px;">
+                    <h3>Configurador de Descuento en Inventario</h3>
+                    <div style="position: relative; margin-bottom: 20px;">
+                        <input type="text" id="rec-search-prod" class="search-input" placeholder="Escribe el nombre del producto..." oninput="filtrarProductosReceta()" autocomplete="off">
+                        <div id="rec-dropdown-prod" style="display:none; position:absolute; z-index:100; width:100%; max-height:180px; overflow-y:auto; background:rgba(255,255,255,0.95); border:1px solid #d7ccc8;"></div>
+                        <input type="hidden" id="rec-producto-id">
+                        <div id="rec-producto-seleccionado" style="display:none; margin-top: 15px; padding: 12px; background: rgba(39, 174, 96, 0.15); border-left: 5px solid #27ae60;"><span id="rec-nombre-prod-sel"></span></div>
+                    </div>
+                    <div id="pestanita-insumos" style="display: none; background: rgba(255, 255, 255, 0.4); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                        <div id="rec-insumos-container"></div>
+                        <button onclick="agregarFilaInsumo()" class="btn-categoria" style="margin-top: 15px;"><i class='bx bx-plus-circle'></i> Agregar Insumo</button>
+                    </div>
+                    <button id="btn-guardar-receta" onclick="guardarRecetaCompleta()" class="btn-accion btn-azul" style="width: 100%; display: none;">Guardar Receta Completa</button>
+                </div>
+                <div class="form-container" style="max-width: 900px;">
+                    <table class="data-table"><thead><tr><th>Producto del Menú</th><th>Insumo a Descontar</th><th>Cantidad por Ticket</th><th>Acción</th></tr></thead><tbody id="tabla-recetas"></tbody></table>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: USUARIOS -->
+            <section id="sec-usuarios" class="seccion-app">
+                <h2><i class='bx bxs-group'></i> Gestión de Usuarios del Sistema</h2>
+                <div class="form-container" style="max-width: 800px;">
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                        <input type="text" id="usu-nombre" placeholder="Nombre">
+                        <input type="password" id="usu-password" placeholder="Contraseña">
+                        <select id="usu-rol"><option value="">Rol...</option><option value="Administrador">Admin</option><option value="Editor">Editor</option><option value="Consultor">Consultor</option></select>
+                        <button onclick="guardarUsuario()" class="btn-accion btn-azul" style="grid-column: span 3;">Registrar Usuario</button>
+                    </div>
+                </div>
+                <table class="data-table" style="max-width: 800px;"><thead><tr><th>ID</th><th>Nombre</th><th>Rol</th><th>Acción</th></tr></thead><tbody id="tabla-usuarios"></tbody></table>
+            </section>
+
+            <!-- SECCIÓN: VENTAS -->
+            <section id="sec-ventas" class="seccion-app">
+                <h2><i class='bx bx-history'></i> Historial y Calendario de Ventas</h2>
+                <div class="form-container" style="max-width: 1000px; display: flex; justify-content: space-between; align-items: center; padding: 20px;">
+                    <div><input type="date" id="filtro-fecha" class="search-input" onchange="cargarVentasPorFecha()"></div>
+                    <div style="display: flex; gap: 25px;">
+                        <div><h3>$<span id="resumen-total-dia">0.00</span></h3><p>Total Día</p></div>
+                        <div><p>Efe: $<span id="resumen-efectivo-dia">0.00</span></p><p>Tar: $<span id="resumen-tarjeta-dia">0.00</span></p></div>
+                    </div>
+                </div>
+                <div class="form-container" style="max-width: 1000px;">
+                    <table class="data-table"><thead><tr><th>Folio</th><th>Fecha/Hora</th><th>Cajero</th><th>Método</th><th>Estado</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tabla-ventas"></tbody></table>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: CORTE -->
+            <section id="sec-corte" class="seccion-app">
+                <h2><i class='bx bx-wallet'></i> Corte de Caja y Cierre de Turno</h2>
+                <div class="corte-card" style="max-width: 500px;">
+                    <h1 id="corte-total">$0.00</h1><p>Operaciones: <strong id="corte-operaciones">0</strong></p>
+                    <div style="display: flex; justify-content: space-between;"><div style="width: 50%;"><h2>$<span id="corte-efectivo">0.00</span></h2></div><div style="width: 50%;"><h2>$<span id="corte-tarjeta">0.00</span></h2></div></div>
+                    <button class="btn-accion btn-rojo" style="width:100%; margin-top:15px;" onclick="abrirModalConfirmarCorte()">Cerrar Turno</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- TICKET FÍSICO IMPRESIÓN -->
+    <div id="ticket-impresion" class="ticket-impresion"></div>
+
+    <!-- ================== MODALES (VENTANAS EMERGENTES) ================== -->
+
+    <!-- 1. MODAL DE EXTRAS NORMALES (Para productos del menú) -->
+    <div id="modal-personalizar-bebida" class="modal-wrapper" style="display: none;">
+        <div class="modal-box" style="width: 600px; max-width: 90vw;">
+            <button class="btn-cerrar-modal" onclick="cerrarModalBebida()"><i class='bx bx-x'></i></button>
+            <div style="border-bottom: 2px dashed #d7ccc8; padding-bottom: 10px; margin-bottom: 15px; text-align: center;">
+                <h2 id="modal-bebida-nombre" style="color: #4e342e; margin-bottom: 5px; font-size: 22px;">Nombre Producto</h2>
+                <p id="modal-bebida-precio" style="color: #7f8c8d; font-size: 14px; margin: 0;">$0.00</p>
+            </div>
+            <div id="contenedor-categorias-extras" style="margin-bottom: 20px; min-height: 200px;"></div>
+            <button id="btn-anadir-cuenta" onclick="agregarAlCarritoConExtras()" class="btn-accion btn-azul" style="width: 100%; padding: 15px; font-size: 18px;"><i class='bx bx-check-circle'></i> Añadir ($0.00)</button>
+        </div>
+    </div>
+
+    <!-- 2. MODAL DE COBRO -->
+    <div id="modal-cobro" class="modal-wrapper" style="display: none;">
+        <div class="modal-box" style="width: 400px; text-align:center;">
+            <button class="btn-cerrar-modal" onclick="cerrarModalCobro()"><i class='bx bx-x'></i></button>
+            <h1>$<span id="cobro-total">0.00</span></h1>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button id="btn-efectivo" class="btn-accion btn-azul" style="flex: 1;" onclick="seleccionarMetodoPago('Efectivo')">Efectivo</button>
+                <button id="btn-tarjeta" class="btn-accion btn-azul" style="flex: 1;" onclick="seleccionarMetodoPago('Tarjeta')">Tarjeta</button>
+            </div>
+            <div id="seccion-calculadora">
+                <input type="number" id="cobro-recibido" class="search-input" placeholder="Dinero Recibido" oninput="calcularCambio()">
+                <h2>Cambio: $<span id="cobro-cambio">0.00</span></h2>
+            </div>
+            <button class="btn-accion btn-rojo" style="width: 100%;" onclick="confirmarPagoFinal()">Cobrar e Imprimir Ticket</button>
+        </div>
+    </div>
+
+    <!-- 3. MODAL VER TICKET -->
+    <div id="modal-ticket" class="modal-wrapper" style="display: none;">
+        <div class="modal-box">
+            <button class="btn-cerrar-modal" onclick="cerrarModalTicket()"><i class='bx bx-x'></i></button>
+            <div id="contenido-modal-ticket"></div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL CORTE Z -->
+    <div id="modal-confirmar-corte" class="modal-wrapper" style="display: none;">
+        <div class="modal-box" style="width: 380px; text-align: center;">
+            <p style="margin-bottom: 20px; font-size: 16px;">¿Estás seguro de cerrar el turno? Se imprimirá el ticket Z.</p>
+            <button class="btn-accion" onclick="document.getElementById('modal-confirmar-corte').style.display='none'">Cancelar</button>
+            <button class="btn-accion btn-rojo" onclick="ejecutarCierreTurno()">Sí, Cerrar Turno</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
